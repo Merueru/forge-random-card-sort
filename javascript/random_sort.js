@@ -9,13 +9,9 @@ const randomSortOrders = new Map();
 
 function getRandomSortCardKey(card) {
     const name = (card.getAttribute("data-name") || "").trim();
-    if (name) {
-        return `name:${name}`;
-    }
-
-    const sortPath = card.dataset.sortPath || "";
-    const sortName = card.dataset.sortName || "";
-    return sortPath || sortName ? `sort:${sortPath}|${sortName}` : null;
+    const path = card.dataset.sortPath || "";
+    if (name || path) return JSON.stringify([name, path]);
+    return card.dataset.sortName || null;
 }
 
 function getRandomSortableCards(page) {
@@ -42,31 +38,25 @@ function applyRandomSortOrder(page) {
     }
 
     const cards = getRandomSortableCards(page);
-    const cardsByKey = new Map(
-        cards
-            .map(card => [getRandomSortCardKey(card), card])
-            .filter(([key]) => key),
-    );
-    const orderedCards = [];
-    const usedKeys = new Set();
-
-    savedOrder.forEach(key => {
-        const card = cardsByKey.get(key);
-        if (card && !usedKeys.has(key)) {
-            orderedCards.push(card);
-            usedKeys.add(key);
-        }
-    });
-
-    cards.forEach(card => {
+    // Keep every DOM node, including cards with identical names and paths.
+    const buckets = new Map();
+    for (const card of cards) {
         const key = getRandomSortCardKey(card);
-        if (!key || !usedKeys.has(key)) {
+        if (!buckets.has(key)) buckets.set(key, []);
+        buckets.get(key).push(card);
+    }
+    const orderedCards = [];
+    const used = new Set();
+    for (const key of savedOrder) {
+        const card = buckets.get(key)?.shift();
+        if (card) {
             orderedCards.push(card);
-            if (key) {
-                usedKeys.add(key);
-            }
+            used.add(card);
         }
-    });
+    }
+    for (const card of cards) {
+        if (!used.has(card)) orderedCards.push(card);
+    }
 
     if (orderedCards.every((card, index) => card === cards[index])) {
         return;
