@@ -113,34 +113,24 @@ function randomSortCardsForControl(control) {
 }
 
 function createRandomSortButton() {
-    if (document.getElementById("random-lora-sort-btn")) {
-        return;
-    }
+    gradioApp().querySelectorAll(".extra-network-control").forEach(container => {
+        if (container.querySelector(":scope > .random-lora-sort-btn")) {
+            return;
+        }
 
-    const searchContainers = gradioApp().querySelectorAll('.extra-network-control');
-
-    if (!searchContainers.length) {
-        return;
-    }
-
-    const button = document.createElement("button");
-
-    button.id = "random-lora-sort-btn";
-    button.innerText = "🎲";
-    button.title = "Random";
-
-    button.style.marginLeft = "0px";
-    button.style.padding = "6px 2px";
-    button.style.borderRadius = "6px";
-    button.style.fontSize = "20px";
-    button.style.cursor = "pointer";
-
-    searchContainers.forEach(container => {
-        const randomButton = button.cloneNode(true);
-        randomButton.onclick = () => {
-            randomSortCardsForControl(container);
-        };
-        container.appendChild(randomButton);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "random-lora-sort-btn";
+        button.textContent = "🎲";
+        button.title = "Random";
+        button.setAttribute("aria-label", "Shuffle cards");
+        button.style.marginLeft = "0px";
+        button.style.padding = "6px 2px";
+        button.style.borderRadius = "6px";
+        button.style.fontSize = "20px";
+        button.style.cursor = "pointer";
+        button.onclick = () => randomSortCardsForControl(container);
+        container.appendChild(button);
     });
 }
 
@@ -153,12 +143,11 @@ onUiLoaded(() => {
         }
     }, true);
 
-    setTimeout(() => {
-        createRandomSortButton();
-    }, 2000);
+    createRandomSortButton();
 });
 
 onUiUpdate(() => {
+    createRandomSortButton();
     if (randomSortOrders.size) {
         applyAllRandomSortOrders();
     }
