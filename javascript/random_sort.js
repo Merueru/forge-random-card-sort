@@ -6,6 +6,7 @@ function shuffleArray(array) {
 }
 
 const randomSortOrders = new Map();
+const originalCardOrders = new Map();
 
 function getRandomSortCardKey(card) {
     const name = (card.getAttribute("data-name") || "").trim();
@@ -31,8 +32,7 @@ function rememberRandomSortOrder(page, cards) {
     }
 }
 
-function applyRandomSortOrder(page) {
-    const savedOrder = randomSortOrders.get(page.id);
+function applyRandomSortOrder(page, savedOrder = randomSortOrders.get(page.id)) {
     if (!savedOrder) {
         return;
     }
@@ -75,12 +75,19 @@ function clearRandomSortOrderForControl(control) {
         return;
     }
 
-    randomSortOrders.delete(controls.id.replace(/_controls$/, "_cards"));
+    const pageId = controls.id.replace(/_controls$/, "_cards");
+    randomSortOrders.delete(pageId);
+    originalCardOrders.delete(pageId);
+    controls.querySelector(".random-lora-sort-btn")?.setAttribute("aria-pressed", "false");
 }
 
 function randomSortCardsInPage(page) {
     const cards = getRandomSortableCards(page);
 
+    if (!page.id || cards.length < 2) return;
+    if (!originalCardOrders.has(page.id)) {
+        originalCardOrders.set(page.id, cards.map(getRandomSortCardKey));
+    }
     shuffleArray(cards);
 
     cards.forEach(card => {
@@ -90,15 +97,23 @@ function randomSortCardsInPage(page) {
     rememberRandomSortOrder(page, cards);
 }
 
-function randomSortCardsForControl(control) {
+function randomSortCardsForControl(control, reset = false) {
     if (!control.id) {
         return;
     }
 
     const pageId = control.id.replace(/_controls$/, "_cards");
     const page = gradioApp().querySelector(`#${pageId}`);
-    if (page) {
+    if (!page) return;
+
+    if (reset) {
+        const original = originalCardOrders.get(pageId);
+        if (!original) return;
+        clearRandomSortOrderForControl(control);
+        applyRandomSortOrder(page, original);
+    } else {
         randomSortCardsInPage(page);
+        control.querySelector(".random-lora-sort-btn")?.setAttribute("aria-pressed", String(randomSortOrders.has(pageId)));
     }
 }
 
@@ -112,14 +127,20 @@ function createRandomSortButton() {
         button.type = "button";
         button.className = "random-lora-sort-btn";
         button.textContent = "🎲";
-        button.title = "Random";
+        button.title = "Click to shuffle. Right-click or Shift+click to restore the original order.";
+        button.setAttribute("aria-pressed", String(randomSortOrders.has(container.id?.replace(/_controls$/, "_cards"))));
         button.setAttribute("aria-label", "Shuffle cards");
         button.style.marginLeft = "0px";
         button.style.padding = "6px 2px";
         button.style.borderRadius = "6px";
         button.style.fontSize = "20px";
         button.style.cursor = "pointer";
-        button.onclick = () => randomSortCardsForControl(container);
+        button.onclick = event => randomSortCardsForControl(container, event.shiftKey);
+        button.oncontextmenu = event => {
+            event.preventDefault();
+            event.stopPropagation();
+            randomSortCardsForControl(container, true);
+        };
         container.appendChild(button);
     });
 }
