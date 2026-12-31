@@ -1,0 +1,18 @@
+.extra-network-control .random-lora-sort-btn[aria-pressed="true"] {
+    filter: drop-shadow(0 0 4px rgba(100, 165, 255, 0.8));
+}
+
+.extra-network-control .random-lora-sort-btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .extra-network-control .random-lora-sort-btn {
+        transition: transform 140ms ease;
+    }
+
+    .extra-network-control .random-lora-sort-btn:hover {
+        transform: scale(1.08);
+    }
+}
