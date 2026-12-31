@@ -10,6 +10,7 @@ button to shuffle Extra Networks cards in the browser.
 - Adds a Random button to Extra Networks controls
 - Shuffles currently loaded Extra Networks cards without changing files on disk
 - No Python dependencies and no startup installer
+- Update 31/12/2026 - Right-click or Shift-click the dice to restore the order before shuffling. The dice grows slightly on hover and glows blue while shuffle mode is active.
 
 ## Install
 
